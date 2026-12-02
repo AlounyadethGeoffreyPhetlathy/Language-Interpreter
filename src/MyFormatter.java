@@ -19,7 +19,7 @@ public class MyFormatter {
 				valueDelimiter = !valueDelimiter;
 				if (i != 0) if (s.charAt(i-1) == '\"') emptyString = true;
 				if (!st.isEmpty() || emptyString) { // end of value
-					instructionsData.add(new Token(st, "VALUE"));
+					instructionsData.add(new Token(st, "STRING"));
 					st = "";
 					emptyString = false;
 				}
@@ -38,6 +38,9 @@ public class MyFormatter {
 				}
 				else if (CheckForCommand(st)) instructionsData.add(new Token(st, "COMMAND"));
 				else if (CheckForKeyword(st)) instructionsData.add(new Token(st, "KEYWORD"));
+				else if (IsIntegerValue(st)) instructionsData.add(new Token(st, "INTEGER"));
+				else if (IsFloatValue(st)) instructionsData.add(new Token(st, "FLOAT"));
+				else if (IsBooleanValue(st)) instructionsData.add(new Token(st, "BOOLEAN"));
 				else instructionsData.add(new Token(st, "VARIABLE"));
 				spaceDelimiter = true;
 				st = "";
@@ -46,19 +49,46 @@ public class MyFormatter {
 		if (!st.isEmpty()) {
 			if (CheckForCommand(st)) instructionsData.add(new Token(st, "COMMAND"));
 			else if (CheckForKeyword(st)) instructionsData.add(new Token(st, "KEYWORD"));
+			else if (IsIntegerValue(st)) instructionsData.add(new Token(st, "INTEGER"));
+			else if (IsFloatValue(st)) instructionsData.add(new Token(st, "FLOAT"));
+			else if (IsBooleanValue(st)) instructionsData.add(new Token(st, "BOOLEAN"));
 			else instructionsData.add(new Token(st, "VARIABLE"));
 		}
 		if (valueDelimiter) throw new RuntimeException("Missing closing quotes");
 		if (instructionsData.size() == 0) instructionsData.add(new Token(st, "COMMAND"));
-//		for (int i = 0; i < instructionsData.size(); i++) {
-//			System.out.println(i + ": " + instructionsData.get(i).GetType() + " " + instructionsData.get(i).GetValue());
-//		}
+		for (int i = 0; i < instructionsData.size(); i++) {
+			System.out.println(i + ": " + instructionsData.get(i).GetType() + " " + instructionsData.get(i).GetValue());
+		}
 		while (!instructionsData.isEmpty()) {
 			finalArray.add(instructionsData.get(0));
 			instructionsData.remove(0);
 //			count++;
 		}
 		return finalArray;
+	}
+	
+	private boolean IsIntegerValue(String strvalue) {
+		try {
+			Integer.parseInt(strvalue);
+			return true; // if it can't parse, this won't run
+		}
+		catch (NumberFormatException nfe) {
+			return false;
+		}
+	}
+	
+	private boolean IsFloatValue(String strvalue) {
+		try {
+			Float.parseFloat(strvalue);
+			return true; // if it can't parse, this won't run
+		}
+		catch (NumberFormatException nfe) {
+			return false;
+		}
+	}
+	
+	private boolean IsBooleanValue(String strvalue) {
+		return (strvalue.equals("ຈິງ") || strvalue.equals("ຜິດ")) ? true : false;
 	}
 	
 	private boolean CheckForKeyword(String word) {
