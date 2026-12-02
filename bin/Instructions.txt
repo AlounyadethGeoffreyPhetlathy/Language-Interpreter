@@ -28,7 +28,7 @@ COMMANDS
 -- code body
 }
 
-ສໍາລັບ variable | someCondition | action        -- for statement
+ສໍາລັບ action1 ຕໍ່ໄປ action2 ຕໍ່ໄປ ... ຕໍ່ໄປ someCondition ຕໍ່ໄປ endAction        -- for statement
 {
 -- code body
 }
@@ -36,6 +36,7 @@ COMMANDS
 CONSTANTS
 ຈິງ        -- true
 ຜິດ        -- false
+ຕໍ່ໄປ        -- next item
 
 MATH
 ເລກບວກ        -- add
@@ -66,7 +67,6 @@ LOGICAL OPERATORS
 ບໍ່ແມ່ນ        -- NOT
 
 DEPRECATED
-ຕໍ່ໄປ        -- next item
 ປະກອບ variableResult "string1" "string2" ...        -- concatenate 2 or more strings and save to a variable
 ລວມກັນ variableResult variable1 variable2 ...        -- combine 2 variables to create a string and save to a variable
 ຕົວເລກສິບ variableResult variable1 operation1 variable2        -- perform an operation with decimal numbers between 2 variables (?)

@@ -3,13 +3,21 @@ public class ForParser implements IParser {
 	// Fields
 	private final int start;
 	private final int end;
+	private ArrayList<ArrayList<Token>> initialActions = new ArrayList<ArrayList<Token>>();
 	private ArrayList<Token> forCondition;
+	private ArrayList<Token> endAction;
 	private boolean result;
+	private boolean initialComplete = false;
+	private ArrayList<String> loopVariableList = new ArrayList<String>();
 	
-	public ForParser(int start, int end, ArrayList<Token> inputCondition) {
+	public ForParser(int start, int end, ArrayList<ArrayList<Token>> inputCondition) {
 		this.start = start;
 		this.end = end;
-		forCondition = MyExpressionParser.ParseCondition(inputCondition);
+		forCondition = MyExpressionParser.ParseCondition(inputCondition.get(inputCondition.size()-2));
+		endAction = inputCondition.get(inputCondition.size()-1);
+		for (int i = 0; i < inputCondition.size()-2; i++) {
+			initialActions.add(inputCondition.get(i));
+		}
 	}
 		
 	@Override
@@ -349,9 +357,33 @@ public class ForParser implements IParser {
 		// Return the boolean value
 		return result;
 	}
+	
+	public ArrayList<Token> GetEndAction() {
+		return endAction;
+	}
+	
+	public ArrayList<ArrayList<Token>> GetInitialActions() {
+		return initialActions;
+	}
 		
-	public ArrayList<Token> getWhileCondition() {
+	public ArrayList<Token> GetForCondition() {
 		return forCondition;
+	}
+	
+	public boolean InitialStatus() {
+		return initialComplete;
+	}
+	
+	public void MarkInitialComplete() {
+		initialComplete = true;
+	}
+	
+	public void AddLoopVariable(String variableName) {
+		loopVariableList.add(variableName);
+	}
+	
+	public ArrayList<String> GetLoopVariables() {
+		return loopVariableList;
 	}
 		
 	public int GetStartBlock() {

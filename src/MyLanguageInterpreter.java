@@ -52,6 +52,7 @@ public class MyLanguageInterpreter {
 		int bracketCount = 1;
 		int localLine = globalLine;
 		ArrayList<Token> multi = new ArrayList<Token>();
+		ArrayList<ArrayList<Token>> moreMulti = new ArrayList<ArrayList<Token>>();
 		if (line.size() != 0) com = Commands.Execute(line.get(0).GetValue());
 		switch (com.GetCommand()) {
 		case "ຖ້າວ່າ":
@@ -88,6 +89,30 @@ public class MyLanguageInterpreter {
 			}
 			mm.CreateWhile(start, end, multi);
 			break;
+		case "ສໍາລັບ":
+			localLine+=1;
+			if (!codeLines.get(localLine).get(0).GetValue().equals("{")) throw new RuntimeException("Invalid FOR declaration");
+			start = localLine;
+			localLine+=1;
+			while (localLine < codeLines.size() && bracketCount != 0) {
+				if (codeLines.get(localLine).get(0).GetValue().equals("{")) bracketCount++;
+				else if (codeLines.get(localLine).get(0).GetValue().equals("}")) bracketCount--;
+				localLine++;
+			}
+			if (bracketCount != 0) throw new RuntimeException("Curly bracket missing");
+			else end = localLine-1;
+			for (int i = 1; i < line.size(); i++) {
+				if (line.get(i).GetType().equals("KEYWORD") && line.get(i).GetValue().equals("ຕໍ່ໄປ")) {
+					moreMulti.add(new ArrayList<Token>(multi));
+					multi.clear();
+				}
+				else {
+					multi.add(line.get(i));
+				}
+			}
+			if (!multi.isEmpty()) moreMulti.add(multi);
+			mm.CreateFor(start, end, moreMulti);
+			break;
 		}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
 	}
 	
@@ -107,12 +132,16 @@ public class MyLanguageInterpreter {
 			if (ms.IsStackEmpty()) break; // Huh?
 			IParser ipar = ms.PeekItem();
 			boolean endControlBracket = globalLine == ipar.GetEndBlock() ? true : false;
-			if ((ipar instanceof IfParser) && endControlBracket) { // IF, SWITCH
+			if ((ipar instanceof IfParser) && endControlBracket) { // IF
 				ms.PopItem();
 				CleanScope();
 			}
-			else if (endControlBracket) { // WHILE, FOR
+			else if ((ipar instanceof WhileParser) && endControlBracket) { // WHILE
 				globalLine = ipar.GetStartBlock()-2;
+			}
+			else if ((ipar instanceof ForParser) && endControlBracket) { // FOR
+				globalLine = ipar.GetStartBlock()-2;
+				SearchForCommand(((ForParser)ipar).GetEndAction());
 			}
 			break;
 		case "ຂຽນ": // Print to console
@@ -155,6 +184,7 @@ public class MyLanguageInterpreter {
 			WhileCommand();
 			break;
 		case "ສໍາລັບ": // FOR
+			ForCommand();
 			break;
 		default:
 			throw new RuntimeException("Invalid command on line: " + globalLine);
@@ -349,7 +379,7 @@ public class MyLanguageInterpreter {
 	
 	private void IfCommand() {
 		IfParser ifObj = mm.SearchIf(globalLine+1);
-		ArrayList<Token> conditionCopy = new ArrayList<Token>(ifObj.getIfCondition());
+		ArrayList<Token> conditionCopy = new ArrayList<Token>(ifObj.GetIfCondition());
 		boolean result = ifObj.EvaluateCondition(mhm, conditionCopy);
 		if (result == true) {
 			globalLine = ifObj.GetStartBlock();
@@ -360,7 +390,7 @@ public class MyLanguageInterpreter {
 	
 	private void WhileCommand() {
 		WhileParser whileObj = mm.SearchWhile(globalLine+1);
-		ArrayList<Token> conditionCopy = new ArrayList<Token>(whileObj.getWhileCondition());
+		ArrayList<Token> conditionCopy = new ArrayList<Token>(whileObj.GetWhileCondition());
 		boolean result = whileObj.EvaluateCondition(mhm, conditionCopy);
 		if (result == true) {
 			globalLine = whileObj.GetStartBlock();
@@ -369,6 +399,37 @@ public class MyLanguageInterpreter {
 		else {
 			ms.PopItem();
 			globalLine = whileObj.GetEndBlock();
+			CleanScope();
+		}
+	}
+	
+	private void ForCommand() {
+		ForParser forObj = mm.SearchFor(globalLine+1);
+		if (!forObj.InitialStatus()) {
+			for (ArrayList<Token> line : forObj.GetInitialActions()) {
+				if (line.get(0).GetValue().equals("ສ້າງ")) {
+					SearchForCommand(line);
+					forObj.AddLoopVariable(line.get(1).GetValue());
+				}
+				else {
+					SearchForCommand(line);
+				}
+			}
+			forObj.MarkInitialComplete();
+		}
+		ArrayList<Token> conditionCopy = new ArrayList<Token>(forObj.GetForCondition());
+		boolean result = forObj.EvaluateCondition(mhm, conditionCopy);
+		if (result == true) {
+			globalLine = forObj.GetStartBlock();
+			if (!ms.ContainsItem(forObj)) ms.PushItem(forObj);
+		}
+		else {
+			ms.PopItem();
+			globalLine = forObj.GetEndBlock();
+			CleanScope();
+			for (String forVariable : forObj.GetLoopVariables()) {
+				mhm.DeleteEntry(mhm.Hash(forVariable), forVariable);
+			}
 		}
 	}
 	

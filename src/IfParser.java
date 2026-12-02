@@ -350,7 +350,7 @@ public class IfParser implements IParser {
 		return result;
 	}
 	
-	public ArrayList<Token> getIfCondition() {
+	public ArrayList<Token> GetIfCondition() {
 		return ifCondition;
 	}
 	

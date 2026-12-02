@@ -350,7 +350,7 @@ public class WhileParser implements IParser {
 		return result;
 	}
 		
-	public ArrayList<Token> getWhileCondition() {
+	public ArrayList<Token> GetWhileCondition() {
 		return whileCondition;
 	}
 		
