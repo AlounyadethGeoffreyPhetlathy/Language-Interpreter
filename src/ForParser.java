@@ -32,7 +32,7 @@ public class ForParser implements IParser {
 		while (tokenIndex < condition.size()) {
 			switch (condition.get(tokenIndex).GetType()) {
 				case "READ_VARIABLE":
-				value = mhmInstance.GetEntry(mhmInstance.Hash(condition.get(tokenIndex).GetValue()), condition.get(tokenIndex).GetValue()).value;
+				value = mhmInstance.GetEntry(mhmInstance.Hash(condition.get(tokenIndex).GetValue()), condition.get(tokenIndex).GetValue()).value.GetValue();
 				condition.set(tokenIndex, new Token(value, "VALUE"));
 				break;
 			}

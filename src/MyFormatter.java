@@ -3,7 +3,7 @@ public class MyFormatter {
 	// Fields
 	ArrayList<Token> instructionsData = new ArrayList<Token>();
 	final String[] KEYWORDS = {"ເທົ່າກັບ", "ບໍ່ເທົ່າກັບ", "ນ້ອຍກວ່າ", "ນ້ອຍກວ່າຫຼືເທົ່າກັນ", "ຫຼາຍກວ່າ", "ຫຼາຍກວ່າຫຼືເທົ່າກັບ", "ແລະ", "ຫຼື", "ບໍ່ແມ່ນ", "(", ")", "ເລກບວກ", "ເລກລົບ", "ເລກຄູນ", "ເລກຫານ", "ສ່ວນທີ່ເຫຼືອ", "ຕໍ່ໄປ"};
-	final String[] COMMANDS = {"ສ້າງ", "ອ່ານ", "ເກັບໄວ້ໃນ", "ຕົວເລກ", "{", "}"};
+	final String[] COMMANDS = {"ຂຽນ", "ຂໍ້ມູນນໍາເຂົ້າ", "ສ້າງ", "ອ່ານ", "ເກັບໄວ້ໃນ", "ປະກອບ", "ຕົວເລກ", "ຄວາມຄິດເຫັນ", "{", "}"};
 	
 	public ArrayList<Token> FormatLine(String s) {
 		ArrayList<Token> finalArray = new ArrayList<Token>();
@@ -56,9 +56,15 @@ public class MyFormatter {
 		}
 		if (valueDelimiter) throw new RuntimeException("Missing closing quotes");
 		if (instructionsData.size() == 0) instructionsData.add(new Token(st, "COMMAND"));
-		for (int i = 0; i < instructionsData.size(); i++) {
-			System.out.println(i + ": " + instructionsData.get(i).GetType() + " " + instructionsData.get(i).GetValue());
-		}
+		
+		// Debugging code
+//		for (int i = 0; i < instructionsData.size(); i++) {
+//			System.out.print(i + ": " + instructionsData.get(i).GetType() + " " + instructionsData.get(i).GetValue());
+//			System.out.print(" ");
+//		}
+//		System.out.println();
+		// End debug
+		
 		while (!instructionsData.isEmpty()) {
 			finalArray.add(instructionsData.get(0));
 			instructionsData.remove(0);

@@ -146,7 +146,7 @@ public class MyLanguageInterpreter {
 			break;
 		case "ຂຽນ": // Print to console
 			if (line.size() > 2) throw new RuntimeException("Print command has too many arugments");
-			PrintCommand(line.get(1).GetValue());
+			PrintCommand(line.get(1));
 			break;
 		case "ຂໍ້ມູນນໍາເຂົ້າ": // Input from console
 			if (line.size() > 2) throw new RuntimeException("Input command has too many arguments");
@@ -162,7 +162,7 @@ public class MyLanguageInterpreter {
 			break;
 		case "ເກັບໄວ້ໃນ": // Set variable
 			if (line.size() > 3) throw new RuntimeException("Set variable command has too many arugments");
-			SetVariableCommand(line.get(1).GetValue(), line.get(2).GetValue());
+			SetVariableCommand(line.get(1).GetValue(), line.get(2));
 			break;
 		case "ປະກອບ": // Concatenate
 			for (int i = 2; i < line.size(); i++) tokenCollection.add(line.get(i));
@@ -192,12 +192,15 @@ public class MyLanguageInterpreter {
 	}
 	
 	// Commands
-	private void PrintCommand(String msg) {
-		System.out.println(msg);
+	private void PrintCommand(Token msg) {
+		if (msg.GetType().equals("KEYWORD")) throw new RuntimeException("You can not print a \"keyword\"");
+		if (msg.GetType().equals("COMMAND")) throw new RuntimeException("You can not print a \"command\"");
+		if (msg.GetType().equals("VARIABLE")) throw new RuntimeException("Please use \"ອ່ານ\" to print a variable value");
+		System.out.println(msg.GetValue());
 	}
 	
 	private void InputCommand(String variableName) {
-		String inValue = scn.nextLine();
+		Token inValue = mfh.ProcessInput(scn.nextLine()).get(0);
 		mhm.SetEntry(mhm.Hash(variableName), variableName, inValue);
 	}
 	
@@ -214,21 +217,22 @@ public class MyLanguageInterpreter {
 		mhm.ReadEntry(mhm.Hash(variableName), variableName);
 	}
 	
-	private void SetVariableCommand(String variableName, String value) {
+	private void SetVariableCommand(String variableName, Token value) {
 		mhm.SetEntry(mhm.Hash(variableName), variableName, value);
 	}
 	
 	private void ConcatenateCommand(String variableName, ArrayList<Token> tokenArgs) {
 		String finalValue = "";
-		for (Token t : tokenArgs) {
-			if (t.GetType().equals("VARIABLE")) {
-				finalValue += mhm.GetEntry(mhm.Hash(t.GetValue()), t.GetValue()).value;
-			}
-			else {
-				finalValue += t.GetValue();
-			}
+		for (int i = 0; i < tokenArgs.size(); i++) {
+			Token item = tokenArgs.get(i);
+			if (item.GetType().equals("COMMAND") ||  item.GetType().equals("KEYWORD")) throw new RuntimeException("Cannot convert datatype \"command\" or \"keyword\" to a string");
+			else if (item.GetType().equals("VARIABLE")) tokenArgs.set(i, new Token(mhm.GetEntry(mhm.Hash(tokenArgs.get(i).GetValue()), variableName).value.GetValue(), "STRING"));
 		}
-		mhm.SetEntry(mhm.Hash(variableName), variableName, finalValue);
+		for (Token t : tokenArgs) {
+			finalValue += t.GetValue();
+		}
+		
+		mhm.SetEntry(mhm.Hash(variableName), variableName, new Token(finalValue, "STRING"));
 	}
 	
 	private void MathCommand(String variableName, ArrayList<Token> tokenArgs) {
@@ -236,17 +240,25 @@ public class MyLanguageInterpreter {
 		int tokenIndex;
 		
 		for (int i = 0; i < tokenArgs.size(); i++) {
+			String datatype = mhm.GetEntry(mhm.Hash(tokenArgs.get(i).GetValue()), tokenArgs.get(i).GetValue()).value.GetType();
+			if (tokenArgs.get(i).GetType().equals("COMMAND") || tokenArgs.get(i).GetType().equals("KEYWORD")) throw new RuntimeException("Can not convert command or keyword to integer");
 			if (tokenArgs.get(i).GetType().equals("VARIABLE")) {
-				tokenArgs.set(i, new Token (mhm.GetEntry(mhm.Hash(tokenArgs.get(i).GetValue()), tokenArgs.get(i).GetValue()).value, "VALUE"));
+				if (datatype.equals("STRING")) tokenArgs.set(i, new Token(Integer.toString(SumString(tokenArgs.get(i).GetValue())), "INTEGER"));
+				else if (datatype.equals("BOOLEAN")) {
+					if (tokenArgs.get(i).GetValue().equals("ຈິງ")) tokenArgs.set(i, new Token("1", "INTEGER"));
+					else if (tokenArgs.get(i).GetValue().equals("ຜິດ")) tokenArgs.set(i, new Token("0", "INTEGER"));
+				}
+			}
+			else if (datatype.equals("BOOLEAN")) {
+				if (tokenArgs.get(i).GetValue().equals("ຈິງ")) tokenArgs.set(i, new Token("1", "INTEGER"));
+				else if (tokenArgs.get(i).GetValue().equals("ຜິດ")) tokenArgs.set(i, new Token("0", "INTEGER"));
 			}
 			else tokenArgs.set(i, tokenArgs.get(i));
 		}
 		
 		for (Token t : tokenArgs) {
-			if (t.GetType().equals("VALUE")) {
-				if ((int)Float.parseFloat(t.GetValue()) != Float.parseFloat(t.GetValue())) {
-					floatMode = true;
-				}
+			if (t.GetType().equals("FLOAT")) {
+				floatMode = true;
 			}
 		}
 		
@@ -259,19 +271,19 @@ public class MyLanguageInterpreter {
 				}
 				switch (tokenArgs.get(tokenIndex).GetValue()) {
 				case "ເລກຄູນ": // Float multiply
-					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) * Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) * Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "FLOAT"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
 					break;
 				case "ເລກຫານ": // Float divide
-					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) / Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) / Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "FLOAT"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
 					break;
 				case "ສ່ວນທີ່ເຫຼືອ": // Float remainder/modulo
-					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) % Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) % Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "FLOAT"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
@@ -288,13 +300,13 @@ public class MyLanguageInterpreter {
 				}
 				switch (tokenArgs.get(tokenIndex).GetValue()) {
 				case "ເລກບວກ": // Float add
-					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) + Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) + Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "FLOAT"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
 					break;
 				case "ເລກລົບ": // Float subtract
-					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) - Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Float.parseFloat(tokenArgs.get(tokenIndex-1).GetValue()) - Float.parseFloat(tokenArgs.get(tokenIndex+1).GetValue())), "FLOAT"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
@@ -312,19 +324,19 @@ public class MyLanguageInterpreter {
 				}
 				switch (tokenArgs.get(tokenIndex).GetValue()) {
 				case "ເລກຄູນ": // Integer multiply
-					tokenArgs.set(tokenIndex-1, new Token(Integer.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) * Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Integer.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) * Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "INTEGER"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
 					break;
 				case "ເລກຫານ": // Integer divide
-					tokenArgs.set(tokenIndex-1, new Token(Integer.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) / Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Integer.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) / Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "INTEGER"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
 					break;
 				case "ສ່ວນທີ່ເຫຼືອ": // Integer remainder/modulo
-					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) % Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Float.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) % Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "INTEGER"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
@@ -341,13 +353,13 @@ public class MyLanguageInterpreter {
 				}
 				switch (tokenArgs.get(tokenIndex).GetValue()) {
 				case "ເລກບວກ": // Integer add
-					tokenArgs.set(tokenIndex-1, new Token(Integer.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) + Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Integer.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) + Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "INTEGER"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
 					break;
 				case "ເລກລົບ": // Integer subtract
-					tokenArgs.set(tokenIndex-1, new Token(Integer.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) - Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "VALUE"));
+					tokenArgs.set(tokenIndex-1, new Token(Integer.toString(Integer.parseInt(tokenArgs.get(tokenIndex-1).GetValue()) - Integer.parseInt(tokenArgs.get(tokenIndex+1).GetValue())), "INTEGER"));
 					tokenArgs.remove(tokenIndex);
 					tokenArgs.remove(tokenIndex);
 					tokenIndex--;
@@ -357,7 +369,7 @@ public class MyLanguageInterpreter {
 			}
 		}
 		
-		mhm.SetEntry(mhm.Hash(variableName), variableName, tokenArgs.get(0).GetValue().toString());
+		mhm.SetEntry(mhm.Hash(variableName), variableName, new Token(tokenArgs.get(0).GetValue().toString(), floatMode ? "FLOAT" : "INTEGER"));
 	}
 	
 	@Deprecated
@@ -369,12 +381,12 @@ public class MyLanguageInterpreter {
 			bucketIndexes.add(mhm.Hash(s));
 		}
 		for (int i = 0; i < variables.size(); i++) {
-			variableValues.add(mhm.GetEntry(bucketIndexes.get(i), variables.get(i)).value);
+//			variableValues.add(mhm.GetEntry(bucketIndexes.get(i), variables.get(i)).value);
 		}
 		for (String value: variableValues) {
 			finalValue += value;
 		}
-		mhm.SetEntry(mhm.Hash(variableName), variableName, finalValue);
+//		mhm.SetEntry(mhm.Hash(variableName), variableName, finalValue);
 	}
 	
 	private void IfCommand() {
@@ -440,5 +452,13 @@ public class MyLanguageInterpreter {
 				mhm.DeleteEntry(mhm.Hash(localVariable.GetType()), localVariable.GetType());
 			}
 		}
+	}
+	
+	private int SumString(String s) {
+		int num = 0;
+		for (char c : s.toCharArray()) {
+			num += (int)c;
+		}
+		return num;
 	}
 }

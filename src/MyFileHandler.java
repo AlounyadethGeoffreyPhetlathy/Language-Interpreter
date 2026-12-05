@@ -28,4 +28,9 @@ public class MyFileHandler {
 		
 		return formattedInstructions;
 	}
+	
+	// Read and tokenize a single line (input command)
+	public ArrayList<Token> ProcessInput(String line) {
+		return mf.FormatLine(line);
+	}
 }
