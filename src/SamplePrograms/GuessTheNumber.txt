@@ -1,0 +1,55 @@
+ຄວາມຄິດເຫັນ "Generate a number from 1 to 100"
+ສ້າງ randNum
+ສຸ່ມ randNum 0 100 ຜິດ
+ຕົວເລກ randNum randNum ເລກບວກ 1
+
+ຄວາມຄິດເຫັນ "Set number of guesses"
+ສ້າງ guesses
+ເກັບໄວ້ໃນ guesses 10
+
+ຄວາມຄິດເຫັນ "The user guess"
+ສ້າງ userNum
+ເກັບໄວ້ໃນ userNum -1
+
+ສ້າງ guessMsg
+
+ຄວາມຄິດເຫັນ "While loop: !(userNum ==(int) randNum) && guesses >(int) 0"
+ໃນຂະນະທີ່ ບໍ່ແມ່ນ ( ອ່ານ userNum ເທົ່າກັບ INTEGER ອ່ານ randNum ) ແລະ ອ່ານ guesses ຫຼາຍກວ່າ INTEGER 0
+{
+	ຄວາມຄິດເຫັນ "Get user input and display number of guesses left"
+	ປະກອບ guessMsg "You have " guesses " guesses left. Guess a number:"
+	ອ່ານ guessMsg
+	ຂໍ້ມູນນໍາເຂົ້າ userNum
+	
+	ຄວາມຄິດເຫັນ "Check if userNum is too low or too high"
+	ຖ້າວ່າ ອ່ານ userNum ນ້ອຍກວ່າ INTEGER ອ່ານ randNum
+	{
+		ຂຽນ "Too low" ຈິງ
+	}
+	ຖ້າວ່າ ອ່ານ userNum ຫຼາຍກວ່າ INTEGER ອ່ານ randNum
+	{
+		ຂຽນ "Too high" ຈິງ
+	}
+	
+	ຄວາມຄິດເຫັນ "guesses -= 1"
+	ຕົວເລກ guesses guesses ເລກລົບ 1
+}
+ຂຽນ "" ຈິງ
+
+ຄວາມຄິດເຫັນ "If: userNum ==(int) randNum && guesses >(int) 0"
+ຖ້າວ່າ ອ່ານ userNum ເທົ່າກັບ INTEGER ອ່ານ randNum ແລະ ອ່ານ guesses ຫຼາຍກວ່າ INTEGER 0
+{
+	ຂຽນ "Congrats! You got the number :)" ຈິງ
+}
+
+ຄວາມຄິດເຫັນ "If: userNum ==(int) randNum && guesses ==(int) 0"
+ຖ້າວ່າ ອ່ານ userNum ເທົ່າກັບ INTEGER ອ່ານ randNum ແລະ ອ່ານ guesses ເທົ່າກັບ INTEGER 0
+{
+	ຂຽນ "Close one! You got the number :o" ຈິງ
+}
+
+ຄວາມຄິດເຫັນ "If: userNum !=(int) randNum && guesses ==(int) 0"
+ຖ້າວ່າ ອ່ານ userNum ບໍ່ເທົ່າກັບ INTEGER ອ່ານ randNum ແລະ ອ່ານ guesses ເທົ່າກັບ INTEGER 0
+{
+	ຂຽນ "You didn't get number :(" ຈິງ
+}

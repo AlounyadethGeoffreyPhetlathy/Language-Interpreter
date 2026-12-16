@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.Random;
 public class MyLanguageInterpreter {
 	// Important classes
 	MyFileHandler mfh;
@@ -7,6 +8,7 @@ public class MyLanguageInterpreter {
 	MyMemory mm;
 	MyStack<IParser> ms;
 	Scanner scn;
+	Random rand;
 	
 	// Fields
 	public ArrayList<ArrayList<Token>> codeLines;
@@ -21,6 +23,7 @@ public class MyLanguageInterpreter {
 		mm = new MyMemory();
 		ms = new MyStack<IParser>();
 		scn = new Scanner(System.in);
+		rand = new Random();
 	}
 	
 	// Setting up the text file, path is hardcoded for easier testing
@@ -123,6 +126,7 @@ public class MyLanguageInterpreter {
 		ArrayList<Token> tokenCollection = new ArrayList<Token>();
 		switch (com.GetCommand()) {
 		case "ຄວາມຄິດເຫັນ": // Comment
+			if (line.size() > 2) throw new RuntimeException("For organization, please keep comments to one string each. Thank you <3");
 			break;
 		case "": // Empty line
 			break;
@@ -145,12 +149,17 @@ public class MyLanguageInterpreter {
 			}
 			break;
 		case "ຂຽນ": // Print to console
-			if (line.size() > 2) throw new RuntimeException("Print command has too many arugments");
-			PrintCommand(line.get(1));
+			if (line.size() > 3) throw new RuntimeException("Print command has too many arugments");
+			if (!line.get(2).GetType().equals("BOOLEAN")) throw new RuntimeException("Print command 2nd argument is not a boolean");
+			PrintCommand(line.get(1), line.get(2));
 			break;
 		case "ຂໍ້ມູນນໍາເຂົ້າ": // Input from console
 			if (line.size() > 2) throw new RuntimeException("Input command has too many arguments");
 			InputCommand(line.get(1).GetValue());
+			break;
+		case "ສຸ່ມ": // Random number or float
+			if (line.size() > 5) throw new RuntimeException("Random command has too many arguments");
+			RandomCommand(line.get(1).GetValue(), line.get(2), line.get(3), line.get(4));
 			break;
 		case "ສ້າງ": // Create variable
 			if (line.size() > 2) throw new RuntimeException("Create variable command has too many arugments");
@@ -192,16 +201,30 @@ public class MyLanguageInterpreter {
 	}
 	
 	// Commands
-	private void PrintCommand(Token msg) {
+	private void PrintCommand(Token msg, Token printNewLine) {
 		if (msg.GetType().equals("KEYWORD")) throw new RuntimeException("You can not print a \"keyword\"");
 		if (msg.GetType().equals("COMMAND")) throw new RuntimeException("You can not print a \"command\"");
 		if (msg.GetType().equals("VARIABLE")) throw new RuntimeException("Please use \"ອ່ານ\" to print a variable value");
-		System.out.println(msg.GetValue());
+		if (printNewLine.GetValue().equals("ຈິງ")) System.out.println(msg.GetValue());
+		else if (printNewLine.GetValue().equals("ຜິດ")) System.out.print(msg.GetValue());
 	}
 	
 	private void InputCommand(String variableName) {
 		Token inValue = mfh.ProcessInput(scn.nextLine()).get(0);
 		mhm.SetEntry(mhm.Hash(variableName), variableName, inValue);
+	}
+	
+	private void RandomCommand(String variableName, Token min, Token max, Token floatMode) {
+		if (!floatMode.GetType().equals("BOOLEAN")) throw new RuntimeException("Random command 4th argument is not a boolean");
+		// Not even going to bother checking min and max lol
+		if (floatMode.GetValue().equals("ຈິງ")) {
+			float randFloat = rand.nextFloat(Float.parseFloat(min.GetValue()), Float.parseFloat(max.GetValue()));
+			mhm.SetEntry(mhm.Hash(variableName), variableName, new Token(Float.toString(randFloat), "FLOAT"));
+		}
+		else if (floatMode.GetValue().equals("ຜິດ")) {
+			int randInt = rand.nextInt(Integer.parseInt(min.GetValue()), Integer.parseInt(max.GetValue()));
+			mhm.SetEntry(mhm.Hash(variableName), variableName, new Token(Integer.toString(randInt), "INTEGER"));
+		}
 	}
 	
 	private void CreateVariableCommand(String variableName) {
@@ -226,7 +249,7 @@ public class MyLanguageInterpreter {
 		for (int i = 0; i < tokenArgs.size(); i++) {
 			Token item = tokenArgs.get(i);
 			if (item.GetType().equals("COMMAND") ||  item.GetType().equals("KEYWORD")) throw new RuntimeException("Cannot convert datatype \"command\" or \"keyword\" to a string");
-			else if (item.GetType().equals("VARIABLE")) tokenArgs.set(i, new Token(mhm.GetEntry(mhm.Hash(tokenArgs.get(i).GetValue()), variableName).value.GetValue(), "STRING"));
+			else if (item.GetType().equals("VARIABLE")) tokenArgs.set(i, new Token(mhm.GetEntry(mhm.Hash(tokenArgs.get(i).GetValue()), tokenArgs.get(i).GetValue()).value.GetValue(), "STRING"));
 		}
 		for (Token t : tokenArgs) {
 			finalValue += t.GetValue();
@@ -240,16 +263,17 @@ public class MyLanguageInterpreter {
 		int tokenIndex;
 		
 		for (int i = 0; i < tokenArgs.size(); i++) {
-			String datatype = mhm.GetEntry(mhm.Hash(tokenArgs.get(i).GetValue()), tokenArgs.get(i).GetValue()).value.GetType();
-			if (tokenArgs.get(i).GetType().equals("COMMAND") || tokenArgs.get(i).GetType().equals("KEYWORD")) throw new RuntimeException("Can not convert command or keyword to integer");
+			if (tokenArgs.get(i).GetType().equals("COMMAND")) throw new RuntimeException("Can not convert command to integer");
 			if (tokenArgs.get(i).GetType().equals("VARIABLE")) {
+				String datatype = mhm.GetEntry(mhm.Hash(tokenArgs.get(i).GetValue()), tokenArgs.get(i).GetValue()).value.GetType();
 				if (datatype.equals("STRING")) tokenArgs.set(i, new Token(Integer.toString(SumString(tokenArgs.get(i).GetValue())), "INTEGER"));
 				else if (datatype.equals("BOOLEAN")) {
 					if (tokenArgs.get(i).GetValue().equals("ຈິງ")) tokenArgs.set(i, new Token("1", "INTEGER"));
 					else if (tokenArgs.get(i).GetValue().equals("ຜິດ")) tokenArgs.set(i, new Token("0", "INTEGER"));
 				}
+				else tokenArgs.set(i, mhm.GetEntry(mhm.Hash(tokenArgs.get(i).GetValue()), tokenArgs.get(i).GetValue()).value);
 			}
-			else if (datatype.equals("BOOLEAN")) {
+			else if (tokenArgs.get(i).GetType().equals("BOOLEAN")) {
 				if (tokenArgs.get(i).GetValue().equals("ຈິງ")) tokenArgs.set(i, new Token("1", "INTEGER"));
 				else if (tokenArgs.get(i).GetValue().equals("ຜິດ")) tokenArgs.set(i, new Token("0", "INTEGER"));
 			}

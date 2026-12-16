@@ -25,7 +25,7 @@ public class MyHashMap {
 	public void AddEntry(int bucketIndex, String variableName) {
 		Entry e = new Entry(variableName, null);
 		for (Entry en: buckets[bucketIndex]) {
-			if (en.key.equals(variableName)) throw new RuntimeException("Variable: " + '\"' + variableName + '\"' + " already exists");
+			if (en.name.equals(variableName)) throw new RuntimeException("Variable: " + '\"' + variableName + '\"' + " already exists");
 		}
 		buckets[bucketIndex].add(e);
 	}
@@ -33,7 +33,7 @@ public class MyHashMap {
 	// Read a variable from the bucket
 	public void ReadEntry(int bucketIndex, String variableName) {
 		for (Entry e: buckets[bucketIndex]) {
-			if (e.key.equals(variableName)) {
+			if (e.name.equals(variableName)) {
 				System.out.println(e.value.GetValue());
 				return;
 			}
@@ -44,7 +44,7 @@ public class MyHashMap {
 	// Set a value to a variable
 	public void SetEntry(int bucketIndex, String variableName, Token value) {
 		for (Entry e: buckets[bucketIndex]) {
-			if (e.key.equals(variableName)) {
+			if (e.name.equals(variableName)) {
 				e.value = value;
 				return;
 			}
@@ -56,7 +56,7 @@ public class MyHashMap {
 	public void DeleteEntry(int bucketIndex, String variableName) {
 		ArrayList<Entry> entries = buckets[bucketIndex];
 		for (int i = 0; i < entries.size(); i++) {
-			if (entries.get(i).key.equals(variableName)) {
+			if (entries.get(i).name.equals(variableName)) {
 				buckets[bucketIndex].remove(i);
 				return;
 			}
@@ -67,7 +67,7 @@ public class MyHashMap {
 	// Returns a variable (also known as Entry)
 	public Entry GetEntry(int bucketIndex, String variableName) {
 		for (Entry e: buckets[bucketIndex]) {
-			if (e.key.equals(variableName)) {
+			if (e.name.equals(variableName)) {
 				return e;
 			}
 		}

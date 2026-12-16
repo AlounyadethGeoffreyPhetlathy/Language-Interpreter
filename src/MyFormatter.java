@@ -19,7 +19,8 @@ public class MyFormatter {
 				valueDelimiter = !valueDelimiter;
 				if (i != 0) if (s.charAt(i-1) == '\"') emptyString = true;
 				if (!st.isEmpty() || emptyString) { // end of value
-					instructionsData.add(new Token(st, "STRING"));
+					if (st.length() == 1) instructionsData.add(new Token(st, "CHARACTER"));
+					else instructionsData.add(new Token(st, "STRING"));
 					st = "";
 					emptyString = false;
 				}

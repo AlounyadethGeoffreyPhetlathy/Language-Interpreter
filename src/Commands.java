@@ -5,6 +5,7 @@ public enum Commands {
 	RIGHTBRACKET("}"),
 	PRINT("ຂຽນ"),
 	INPUT("ຂໍ້ມູນນໍາເຂົ້າ"),
+	RANDOM("ສຸ່ມ"),
 	CREATE_VARIABLE("ສ້າງ"),
 	READ_VARIABLE("ອ່ານ"),
 	SET_VARIABLE("ເກັບໄວ້ໃນ"),

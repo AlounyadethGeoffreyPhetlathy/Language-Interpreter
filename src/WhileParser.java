@@ -17,15 +17,15 @@ public class WhileParser implements IParser {
 		int bracketCount = 0;
 		int startPar = -1;
 		int endPar =  -1;
-		String value = "";
+		Token value;
 		int tokenIndex = 0;
 		
 		// Evaluate commands first
 		while (tokenIndex < condition.size()) {
 			switch (condition.get(tokenIndex).GetType()) {
 				case "READ_VARIABLE":
-				value = mhmInstance.GetEntry(mhmInstance.Hash(condition.get(tokenIndex).GetValue()), condition.get(tokenIndex).GetValue()).value.GetValue();
-				condition.set(tokenIndex, new Token(value, "VALUE"));
+				value = mhmInstance.GetEntry(mhmInstance.Hash(condition.get(tokenIndex).GetValue()), condition.get(tokenIndex).GetValue()).value;
+				condition.set(tokenIndex, value);
 				break;
 			}
 			tokenIndex++;
@@ -53,7 +53,7 @@ public class WhileParser implements IParser {
 				for (int i = startPar+1; i < endPar; i++) {
 					subCondition.add(condition.get(i));
 				}
-				Token subResult = EvaluateCondition(mhmInstance, subCondition) ? new Token("ຈິງ", "VALUE") : new Token("ຜິດ", "VALUE");
+				Token subResult = EvaluateCondition(mhmInstance, subCondition) ? new Token("ຈິງ", "BOOLEAN") : new Token("ຜິດ", "BOOLEAN");
 				condition.set(startPar, subResult);
 				for (int i = startPar+1; i <= endPar; i++) {
 					condition.remove(startPar+1);
@@ -67,202 +67,480 @@ public class WhileParser implements IParser {
 			
 		// Evaluate comparisons third
 		tokenIndex = 0;
-		String valueSTR1 = "";
-		String valueSTR2 = "";
+		Token valueSTR1 = null;
+		Token valueSTR2 = null;
 		while (tokenIndex < condition.size()) {
 			switch (condition.get(tokenIndex).GetType()) {
 			case "EQUALS_STRING":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (valueSTR1.equals(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "String");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "String");
+				if (valueSTR1.GetValue().equals(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "EQUALS_CHARACTER":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Character");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Character");
+				if (valueSTR1.GetValue().equals(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "EQUALS_INTEGER":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Integer.parseInt(valueSTR1) == Integer.parseInt(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) == Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
-				case "EQUALS_FLOAT":
-					valueSTR1 = condition.get(tokenIndex-1).GetValue();
-					valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Float.parseFloat(valueSTR1) == Float.parseFloat(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+			case "EQUALS_FLOAT":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Float");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Float");
+				if (Float.parseFloat(valueSTR1.GetValue()) == Float.parseFloat(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "EQUALS_BOOLEAN":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Boolean");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
+				if (valueSTR1.GetValue().equals(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "NOTEQUALS_STRING":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "String");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "String");
 				if (!valueSTR1.equals(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "NOTEQUALS_CHARACTER":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Character");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Character");
+				if (!valueSTR1.GetValue().equals(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "NOTEQUALS_INTEGER":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Integer.parseInt(valueSTR1) != Integer.parseInt(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) != Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "NOTEQUALS_FLOAT":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Float.parseFloat(valueSTR1) != Float.parseFloat(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Float");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Float");
+				if (Float.parseFloat(valueSTR1.GetValue()) != Float.parseFloat(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "NOTEQUALS_BOOLEAN":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Boolean");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
+				if (!valueSTR1.GetValue().equals(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "LESSTHAN_STRING":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "String");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "String");
+				boolean se1 = false;
+				for (int i = 0; i < valueSTR1.GetValue().length(); i++) {
+					if (valueSTR1.GetValue().charAt(i) < valueSTR2.GetValue().charAt(i)) {
+						se1 = true;
+						break;
+					}
+					else if (valueSTR1.GetValue().charAt(i) == valueSTR2.GetValue().charAt(i)) {
+						continue;
+					}
+					else {
+						break;
+					}
+				}
+				if (se1) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "LESSTHAN_CHARACTER":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Character");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Character");
+				if (valueSTR1.GetValue().charAt(0) < valueSTR2.GetValue().charAt(0)) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "LESSTHAN_INTEGER":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Integer.parseInt(valueSTR1) < Integer.parseInt(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) < Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "LESSTHAN_FLOAT":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Float.parseFloat(valueSTR1) < Float.parseFloat(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Float");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Float");
+				if (Float.parseFloat(valueSTR1.GetValue()) < Float.parseFloat(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "LESSTHAN_BOOLEAN":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Boolean");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) < Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "LESSOREQUAL_STRING":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "String");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "String");
+				boolean se2 = false;
+				for (int i = 0; i < valueSTR1.GetValue().length(); i++) {
+					if (valueSTR1.GetValue().charAt(i) <= valueSTR2.GetValue().charAt(i)) {
+						se2 = true;
+						break;
+					}
+					else if (valueSTR1.GetValue().charAt(i) > valueSTR2.GetValue().charAt(i)) {
+						break;
+					}
+				}
+				if (se2) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "LESSOREQUAL_CHARACTER":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Character");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Character");
+				if (valueSTR1.GetValue().charAt(0) <= valueSTR2.GetValue().charAt(0)) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "LESSOREQUAL_INTEGER":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Integer.parseInt(valueSTR1) <= Integer.parseInt(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) <= Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "LESSOREQUAL_FLOAT":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Float.parseFloat(valueSTR1) <= Float.parseFloat(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Float");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Float");
+				if (Float.parseFloat(valueSTR1.GetValue()) <= Float.parseFloat(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "LESSOREQUAL_BOOLEAN":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Boolean");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) <= Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "GREATERTHAN_STRING":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "String");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "String");
+				boolean se3 = false;
+				for (int i = 0; i < valueSTR1.GetValue().length(); i++) {
+					if (valueSTR1.GetValue().charAt(i) > valueSTR2.GetValue().charAt(i)) {
+						se3 = true;
+						break;
+					}
+					else if (valueSTR1.GetValue().charAt(i) == valueSTR2.GetValue().charAt(i)) {
+						continue;
+					}
+					else {
+						break;
+					}
+				}
+				if (se3) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "GREATERTHAN_CHARACTER":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Character");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Character");
+				if (valueSTR1.GetValue().charAt(0) > valueSTR2.GetValue().charAt(0)) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "GREATERTHAN_INTEGER":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Integer.parseInt(valueSTR1) > Integer.parseInt(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) > Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "GREATERTHAN_FLOAT":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Float.parseFloat(valueSTR1) > Float.parseFloat(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Float");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Float");
+				if (Float.parseFloat(valueSTR1.GetValue()) > Float.parseFloat(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "GREATERTHAN_BOOLEAN":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Boolean");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) > Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "GREATEROREQUAL_STRING":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "String");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "String");
+				boolean se4 = false;
+				for (int i = 0; i < valueSTR1.GetValue().length(); i++) {
+					if (valueSTR1.GetValue().charAt(i) >= valueSTR2.GetValue().charAt(i)) {
+						se4 = true;
+						break;
+					}
+					else if (valueSTR1.GetValue().charAt(i) < valueSTR2.GetValue().charAt(i)) {
+						break;
+					}
+				}
+				if (se4) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "GREATEROREQUAL_CHARACTER":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Character");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Character");
+				if (valueSTR1.GetValue().charAt(0) >= valueSTR2.GetValue().charAt(0)) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "GREATEROREQUAL_INTEGER":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Integer.parseInt(valueSTR1) >= Integer.parseInt(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) >= Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				break;
 			case "GREATEROREQUAL_FLOAT":
-				valueSTR1 = condition.get(tokenIndex-1).GetValue();
-				valueSTR2 = condition.get(tokenIndex+1).GetValue();
-				if (Float.parseFloat(valueSTR1) >= Float.parseFloat(valueSTR2)) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Float");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Float");
+				if (Float.parseFloat(valueSTR1.GetValue()) >= Float.parseFloat(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				break;
+			case "GREATEROREQUAL_BOOLEAN":
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Boolean");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
+				valueSTR1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Integer");
+				valueSTR2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Integer");
+				if (Integer.parseInt(valueSTR1.GetValue()) >= Integer.parseInt(valueSTR2.GetValue())) {
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
+					condition.remove(tokenIndex);
+					condition.remove(tokenIndex);
+				}
+				else {
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
@@ -270,7 +548,7 @@ public class WhileParser implements IParser {
 			}
 			tokenIndex++;
 		}
-			
+				
 		// Evaluate logical NOT forth
 		tokenIndex = 0;
 		Token booltoken1;
@@ -278,34 +556,34 @@ public class WhileParser implements IParser {
 		while (tokenIndex < condition.size()) {
 			switch (condition.get(tokenIndex).GetType()) {
 			case "NOT":
-				booltoken1 = condition.get(tokenIndex+1);
+				booltoken1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
 				if (!booltoken1.GetValue().equals("ຈິງ")) {
-					condition.set(tokenIndex, new Token("ຈິງ", "VALUE"));
+					condition.set(tokenIndex, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex+1);
 				}
 				else {
-					condition.set(tokenIndex, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex+1);
 				}
 				break;
 			}
 			tokenIndex++;
 		}
-			
+				
 		// Evaluate logical AND fifth
 		tokenIndex = 0;
 		while (tokenIndex < condition.size()) {
 			switch (condition.get(tokenIndex).GetType()) {
 			case "AND":
-				booltoken1 = condition.get(tokenIndex-1);
-				booltoken2 = condition.get(tokenIndex+1);
+				booltoken1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Boolean");
+				booltoken2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
 				if (booltoken1.GetValue().equals("ຈິງ") && booltoken2.GetValue().equals("ຈິງ")) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
@@ -313,21 +591,21 @@ public class WhileParser implements IParser {
 			}
 			tokenIndex++;
 		}
-			
+				
 		// Evaluate logical OR sixth
 		tokenIndex = 0;
 		while (tokenIndex < condition.size()) {
 			switch (condition.get(tokenIndex).GetType()) {
 			case "OR":
-				booltoken1 = condition.get(tokenIndex-1);
-				booltoken2 = condition.get(tokenIndex+1);
+				booltoken1 = MyTokenConversion.ConvertToken(condition.get(tokenIndex-1), "Boolean");
+				booltoken2 = MyTokenConversion.ConvertToken(condition.get(tokenIndex+1), "Boolean");
 				if (booltoken1.GetValue().equals("ຈິງ") || booltoken2.GetValue().equals("ຈິງ")) {
-					condition.set(tokenIndex-1, new Token("ຈິງ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຈິງ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
 				else {
-					condition.set(tokenIndex-1, new Token("ຜິດ", "VALUE"));
+					condition.set(tokenIndex-1, new Token("ຜິດ", "BOOLEAN"));
 					condition.remove(tokenIndex);
 					condition.remove(tokenIndex);
 				}
@@ -337,7 +615,7 @@ public class WhileParser implements IParser {
 		}
 			
 		// Final value
-		switch (condition.get(0).GetValue()) {
+		switch (MyTokenConversion.ConvertToken(condition.get(0), "Boolean").GetValue()) {
 		case "ຈິງ":
 			result = true;
 			break;

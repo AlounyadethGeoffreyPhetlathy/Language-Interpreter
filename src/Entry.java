@@ -1,9 +1,9 @@
 public class Entry {
-	String key;
+	String name;
 	Token value;
 	
-	public Entry(String key, Token value) {
-		this.key = key;
+	public Entry(String name, Token value) {
+		this.name = name;
 		this.value = value;
 	}
 }

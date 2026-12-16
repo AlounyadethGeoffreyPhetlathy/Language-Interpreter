@@ -18,39 +18,55 @@ public class MyExpressionParser {
 				case "ເທົ່າກັບ": // ==
 					if (!(unformattedCondition.get(i+1).GetValue().equals("STRING") || unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for EQUALS");
 					if (unformattedCondition.get(i+1).GetValue().equals("STRING")) formattedCondition.add(new Token("STRING", "EQUALS_STRING"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("CHARACTER")) formattedCondition.add(new Token("CHARACTER", "EQUALS_CHARACTER"));
 					else if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "EQUALS_INTEGER"));
 					else if (unformattedCondition.get(i+1).GetValue().equals("FLOAT")) formattedCondition.add(new Token("FLOAT", "EQUALS_FLOAT"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("BOOLEAN")) formattedCondition.add(new Token("BOOLEAN", "EQUALS_BOOLEAN"));
 					i++;
 					break;
 				case "ບໍ່ເທົ່າກັບ": // !=
 					if (!(unformattedCondition.get(i+1).GetValue().equals("STRING") || unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for NOTEQUALS");
 					if (unformattedCondition.get(i+1).GetValue().equals("STRING")) formattedCondition.add(new Token("STRING", "NOTEQUALS_STRING"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("CHARACTER")) formattedCondition.add(new Token("CHARACTER", "NOTEQUALS_CHARACTER"));
 					else if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "NOTEQUALS_INTEGER"));
 					else if (unformattedCondition.get(i+1).GetValue().equals("FLOAT")) formattedCondition.add(new Token("FLOAT", "NOTEQUALS_FLOAT"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("BOOLEAN")) formattedCondition.add(new Token("BOOLEAN", "NOTEQUALS_BOOLEAN"));
 					i++;
 					break;
 				case "ນ້ອຍກວ່າ": // <
-					if (!(unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for LESSTHAN");
-					if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "LESSTHAN_INTEGER"));
+					if (!(unformattedCondition.get(i+1).GetValue().equals("STRING") || unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for LESSTHAN");
+					if (unformattedCondition.get(i+1).GetValue().equals("STRING")) formattedCondition.add(new Token("STRING", "LESSTHAN_STRING"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("CHARACTER")) formattedCondition.add(new Token("CHARACTER", "LESSTHAN_CHARACTER"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "LESSTHAN_INTEGER"));
 					else if (unformattedCondition.get(i+1).GetValue().equals("FLOAT")) formattedCondition.add(new Token("FLOAT", "LESSTHAN_FLOAT"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("BOOLEAN")) formattedCondition.add(new Token("BOOLEAN", "LESSTHAN_BOOLEAN"));
 					i++;
 					break;
 				case "ນ້ອຍກວ່າຫຼືເທົ່າກັນ": // <=
-					if (!(unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for LESSOREQUAL");
-					if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "LESSOREQUAL_INTEGER"));
+					if (!(unformattedCondition.get(i+1).GetValue().equals("STRING") || unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for LESSOREQUAL");
+					if (unformattedCondition.get(i+1).GetValue().equals("STRING")) formattedCondition.add(new Token("STRING", "LESSOREQUAL_STRING"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("CHARACTER")) formattedCondition.add(new Token("CHARACTER", "LESSOREQUAL_CHARACTER"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "LESSOREQUAL_INTEGER"));
 					else if (unformattedCondition.get(i+1).GetValue().equals("FLOAT")) formattedCondition.add(new Token("FLOAT", "LESSOREQUAL_FLOAT"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("BOOLEAN")) formattedCondition.add(new Token("BOOLEAN", "LESSOREQUAL_BOOLEAN"));
 					i++;
 					break;
 				case "ຫຼາຍກວ່າ": // >
-					if (!(unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for GREATERTHAN");
-					if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "GREATERTHAN_INTEGER"));
+					if (!(unformattedCondition.get(i+1).GetValue().equals("STRING") || unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for GREATERTHAN");
+					if (unformattedCondition.get(i+1).GetValue().equals("STRING")) formattedCondition.add(new Token("STRING", "GREATERTHAN_STRING"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("CHARACTER")) formattedCondition.add(new Token("CHARACTER", "GREATERTHAN_CHARACTER"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "GREATERTHAN_INTEGER"));
 					else if (unformattedCondition.get(i+1).GetValue().equals("FLOAT")) formattedCondition.add(new Token("FLOAT", "GREATERTHAN_FLOAT"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("BOOLEAN")) formattedCondition.add(new Token("BOOLEAN", "GREATERTHAN_BOOLEAN"));
 					i++;
 					break;
 				case "ຫຼາຍກວ່າຫຼືເທົ່າກັບ": // >=
-					if (!(unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for GREATEROREQUAL");
-					if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "GREATEROREQUAL_INTEGER"));
+					if (!(unformattedCondition.get(i+1).GetValue().equals("STRING") || unformattedCondition.get(i+1).GetValue().equals("INTEGER") || unformattedCondition.get(i+1).GetValue().equals("FLOAT"))) throw new RuntimeException("Invalid keyword argument for GREATEROREQUAL");
+					if (unformattedCondition.get(i+1).GetValue().equals("STRING")) formattedCondition.add(new Token("STRING", "GREATEROREQUAL_STRING"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("CHARACTER")) formattedCondition.add(new Token("CHARACTER", "GREATEROREQUAL_CHARACTER"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("INTEGER")) formattedCondition.add(new Token("INTEGER", "GREATEROREQUAL_INTEGER"));
 					else if (unformattedCondition.get(i+1).GetValue().equals("FLOAT")) formattedCondition.add(new Token("FLOAT", "GREATEROREQUAL_FLOAT"));
+					else if (unformattedCondition.get(i+1).GetValue().equals("BOOLEAN")) formattedCondition.add(new Token("BOOLEAN", "GREATEROREQUAL_BOOLEAN"));
 					i++;
 					break;
 				case "ແລະ": // &&

@@ -1,8 +1,9 @@
 English version
 
 COMMANDS
-ຂຽນ "text"        -- print to console
+ຂຽນ "text" printNewLine        -- print to console, new option to print new line or not
 ຂໍ້ມູນນໍາເຂົ້າ variableName        -- input from console
+ສຸ່ມ variableResult min max floatMode        -- random, generates a random number to be saved to a variable.  min inclusive, max exclusive, boolean floatMode
 ສ້າງ variableName        -- create a variable
 ອ່ານ variableName        -- read value from a variable
 ເກັບໄວ້ໃນ variableName value        -- set value to a variable
