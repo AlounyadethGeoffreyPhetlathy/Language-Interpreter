@@ -3,7 +3,7 @@ public class MyFormatter {
 	// Fields
 	ArrayList<Token> instructionsData = new ArrayList<Token>();
 	final String[] KEYWORDS = {"ເທົ່າກັບ", "ບໍ່ເທົ່າກັບ", "ນ້ອຍກວ່າ", "ນ້ອຍກວ່າຫຼືເທົ່າກັນ", "ຫຼາຍກວ່າ", "ຫຼາຍກວ່າຫຼືເທົ່າກັບ", "ແລະ", "ຫຼື", "ບໍ່ແມ່ນ", "(", ")", "ເລກບວກ", "ເລກລົບ", "ເລກຄູນ", "ເລກຫານ", "ສ່ວນທີ່ເຫຼືອ", "ຕໍ່ໄປ"};
-	final String[] COMMANDS = {"ຂຽນ", "ຂໍ້ມູນນໍາເຂົ້າ", "ສ້າງ", "ອ່ານ", "ເກັບໄວ້ໃນ", "ປະກອບ", "ຕົວເລກ", "ຄວາມຄິດເຫັນ", "{", "}"};
+	final String[] COMMANDS = {"ຂຽນ", "ຂໍ້ມູນນໍາເຂົ້າ", "ສ້າງ", "ອ່ານ", "ເກັບໄວ້ໃນ", "ປະກອບ", "ຕົວເລກ", "ຄວາມຄິດເຫັນ", "{", "}", "ຖ້າວ່າ", "ດັ່ງນັ້ນ", "ບໍ່ຢ່າງນັ້ນ", "ໃນຂະນະທີ່", "ສໍາລັບ", ""};
 	
 	public ArrayList<Token> FormatLine(String s) {
 		ArrayList<Token> finalArray = new ArrayList<Token>();

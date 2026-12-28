@@ -13,6 +13,8 @@ public enum Commands {
 	MATH("ຕົວເລກ"),
 //	COMBINE("ລວມກັນ"), DEPRECATED
 	IF("ຖ້າວ່າ"),
+	SO("ດັ່ງນັ້ນ"),
+	ELSE("ບໍ່ຢ່າງນັ້ນ"),
 	WHILE("ໃນຂະນະທີ່"),
 	FOR("ສໍາລັບ");
 	

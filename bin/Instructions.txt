@@ -48,19 +48,40 @@ MATH
 
 COMPARISON
 ເທົ່າກັບ STRING        -- equal to (string compare)
+ເທົ່າກັບ CHARACTER        -- equal to (character compare)
 ເທົ່າກັບ INTEGER        -- equal to (integer compare)
 ເທົ່າກັບ FLOAT        -- equal to (float compare)
+ເທົ່າກັບ BOOLEAN        -- equal to (boolean compare)
+--------------------------------------------------------------
 ບໍ່ເທົ່າກັບ STRING        -- not equal to (string compare)
+ບໍ່ເທົ່າກັບ CHARACTER        -- not equal to (character compare)
 ບໍ່ເທົ່າກັບ INTEGER        -- not equal to (integer compare)
 ບໍ່ເທົ່າກັບ FLOAT        -- not equal to (float compare)
+ບໍ່ເທົ່າກັບ BOOLEAN        -- not equal to (boolean compare)
+--------------------------------------------------------------
+ນ້ອຍກວ່າ STRING        -- less than (string compare)
+ນ້ອຍກວ່າ CHARACTER        -- less than (character compare)
 ນ້ອຍກວ່າ INTEGER        -- less than (integer compare)
 ນ້ອຍກວ່າ FLOAT        -- less than (float compare)
-ນ້ອຍກວ່າຫຼືເທົ່າກັນ INTEGER        -- less than or equal (integer)
-ນ້ອຍກວ່າຫຼືເທົ່າກັນ FLOAT        -- less than or equal (float)
+ນ້ອຍກວ່າ BOOLEAN       -- less than (boolean compare)
+--------------------------------------------------------------
+ນ້ອຍກວ່າຫຼືເທົ່າກັນ STRING        -- less than or equal (string compare)
+ນ້ອຍກວ່າຫຼືເທົ່າກັນ CHARACTER        -- less than or equal (character compare)
+ນ້ອຍກວ່າຫຼືເທົ່າກັນ INTEGER        -- less than or equal (integer compare)
+ນ້ອຍກວ່າຫຼືເທົ່າກັນ FLOAT        -- less than or equal (float compare)
+ນ້ອຍກວ່າຫຼືເທົ່າກັນ BOOLEAN        -- less than or equal (boolean compare)
+--------------------------------------------------------------
+ຫຼາຍກວ່າ STRING        -- greater than (string compare)
+ຫຼາຍກວ່າ CHARACTER        -- greater than (character compare)
 ຫຼາຍກວ່າ INTEGER        -- greater than (integer compare)
 ຫຼາຍກວ່າ FLOAT        -- greater than (float compare)
-ຫຼາຍກວ່າຫຼືເທົ່າກັບ INTEGER        -- greater than or equal (integer)
-ຫຼາຍກວ່າຫຼືເທົ່າກັບ FLOAT        -- greater than or equal (float)
+ຫຼາຍກວ່າ BOOLEAN        -- greater than (boolean compare)
+--------------------------------------------------------------
+ຫຼາຍກວ່າຫຼືເທົ່າກັບ STRING        -- greater than or equal (string compare)
+ຫຼາຍກວ່າຫຼືເທົ່າກັບ CHARACTER        -- greater than or equal (character compare)
+ຫຼາຍກວ່າຫຼືເທົ່າກັບ INTEGER        -- greater than or equal (integer compare)
+ຫຼາຍກວ່າຫຼືເທົ່າກັບ FLOAT        -- greater than or equal (float compare)
+ຫຼາຍກວ່າຫຼືເທົ່າກັບ BOOLEAN        -- greater than or equal (boolean compare)
 
 LOGICAL OPERATORS
 ແລະ        -- AND

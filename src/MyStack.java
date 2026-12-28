@@ -20,7 +20,7 @@ public class MyStack<T> {
 	
 	// Checks if the stack is empty
 	public boolean IsStackEmpty() {
-		return stack.size() == 0 ? true : false;
+		return stack.size() == 0;
 	}
 	
 	// Checks for a reference to an existing object on the stack

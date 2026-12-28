@@ -6,6 +6,10 @@ public class IfParser implements IParser {
 	private ArrayList<Token> ifCondition;
 	private boolean result;
 	
+	// So and else statements
+	private ArrayList<SoParser> soStatements = new ArrayList<SoParser>();
+	private ElseParser elseStatement = null;
+	
 	public IfParser(int start, int end, ArrayList<Token> inputCondition) {
 		this.start = start;
 		this.end = end;
@@ -630,7 +634,8 @@ public class IfParser implements IParser {
 		return result;
 	}
 	
-	public ArrayList<Token> GetIfCondition() {
+	// If
+	public ArrayList<Token> GetCondition() {
 		return ifCondition;
 	}
 	
@@ -640,5 +645,34 @@ public class IfParser implements IParser {
 	
 	public int GetEndBlock() {
 		return end;
+	}
+	
+	// So and Else
+	public void AddSoStatement(SoParser inputSO) {
+		soStatements.add(inputSO);
+	}
+	
+	public void SetElseStatement(ElseParser inputELSE) {
+		elseStatement = inputELSE;
+	}
+	
+	public SoParser GetSoStatement(int index) {
+		return soStatements.get(index);
+	}
+	
+	public ElseParser GetElseStatement() {
+		return elseStatement;
+	}
+	
+	public boolean HasNextSoStatement(int index) {
+		return index < soStatements.size();
+	}
+	
+	public boolean HasElseStatement() {
+		return elseStatement != null;
+	}
+	
+	public SoParser GetLastSoStatement() {
+		return soStatements.getLast();
 	}
 }

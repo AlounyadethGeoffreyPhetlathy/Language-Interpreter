@@ -4,8 +4,10 @@ public class MyMemory {
 	ArrayList<WhileParser> WhileObjects = new ArrayList<WhileParser>();
 	ArrayList<ForParser> ForObjects = new ArrayList<ForParser>();
 	
-	public void CreateIf(int start, int end, ArrayList<Token> condition) {
-		IfObjects.add(new IfParser(start, end, condition));
+	public IfParser CreateIf(int start, int end, ArrayList<Token> condition) {
+		IfParser ifObjNew = new IfParser(start, end, condition);
+		IfObjects.add(ifObjNew);
+		return ifObjNew;
 	}
 	
 	public IfParser SearchIf(int start) {
@@ -15,8 +17,20 @@ public class MyMemory {
 		return null;
 	}
 	
-	public void CreateWhile(int start, int end, ArrayList<Token> condition) {
-		WhileObjects.add(new WhileParser(start, end, condition));
+	public SoParser CreateSo(int start, int end, ArrayList<Token> condition) {
+		SoParser soObjNew = new SoParser(start, end, condition);
+		return soObjNew;
+	}
+	
+	public ElseParser CreateElse(int start, int end) {
+		ElseParser elseObjNew = new ElseParser(start, end);
+		return elseObjNew;
+	}
+	
+	public WhileParser CreateWhile(int start, int end, ArrayList<Token> condition) {
+		WhileParser whileObjNew = new WhileParser(start, end, condition);
+		WhileObjects.add(whileObjNew);
+		return whileObjNew;
 	}
 	
 	public WhileParser SearchWhile(int start) {
@@ -26,8 +40,10 @@ public class MyMemory {
 		return null;
 	}
 	
-	public void CreateFor(int start, int end, ArrayList<ArrayList<Token>> condition) {
-		ForObjects.add(new ForParser(start, end, condition));
+	public ForParser CreateFor(int start, int end, ArrayList<ArrayList<Token>> condition) {
+		ForParser forObjNew = new ForParser(start, end, condition);
+		ForObjects.add(forObjNew);
+		return forObjNew;
 	}
 	
 	public ForParser SearchFor(int start) {
