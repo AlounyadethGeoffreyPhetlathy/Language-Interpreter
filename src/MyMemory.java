@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 public class MyMemory {
 	ArrayList<IfParser> IfObjects = new ArrayList<IfParser>();
+	ArrayList<SwitchParser> SwitchObjects = new ArrayList<SwitchParser>();
 	ArrayList<WhileParser> WhileObjects = new ArrayList<WhileParser>();
 	ArrayList<ForParser> ForObjects = new ArrayList<ForParser>();
 	
@@ -25,6 +26,29 @@ public class MyMemory {
 	public ElseParser CreateElse(int start, int end) {
 		ElseParser elseObjNew = new ElseParser(start, end);
 		return elseObjNew;
+	}
+	
+	public SwitchParser CreateSwitch(int start, int end, Token switchInput) {
+		SwitchParser switchObjNew = new SwitchParser(start, end, switchInput);
+		SwitchObjects.add(switchObjNew);
+		return switchObjNew;
+	}
+	
+	public SwitchParser SearchSwitch(int start) {
+		for (int i = 0; i < SwitchObjects.size(); i++) {
+			if (SwitchObjects.get(i).GetStartBlock() == start) return SwitchObjects.get(i);
+		}
+		return null;
+	}
+	
+	public CaseParser CreateCase(int start, int end, ArrayList<Token> caseValues) {
+		CaseParser caseObjNew = new CaseParser(start, end, caseValues);
+		return caseObjNew;
+	}
+	
+	public DefaultParser CreateDefault(int start, int end) {
+		DefaultParser defaultObjNew = new DefaultParser(start, end);
+		return defaultObjNew;
 	}
 	
 	public WhileParser CreateWhile(int start, int end, ArrayList<Token> condition) {

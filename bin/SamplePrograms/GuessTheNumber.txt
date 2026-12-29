@@ -26,7 +26,7 @@
 	{
 		ຂຽນ "Too low" ຈິງ
 	}
-	ຖ້າວ່າ ອ່ານ userNum ຫຼາຍກວ່າ INTEGER ອ່ານ randNum
+	ດັ່ງນັ້ນ ອ່ານ userNum ຫຼາຍກວ່າ INTEGER ອ່ານ randNum
 	{
 		ຂຽນ "Too high" ຈິງ
 	}
@@ -37,19 +37,17 @@
 ຂຽນ "" ຈິງ
 
 ຄວາມຄິດເຫັນ "If: userNum ==(int) randNum && guesses >(int) 0"
+ຄວາມຄິດເຫັນ "So: userNum ==(int) randNum && guesses ==(int) 0"
+ຄວາມຄິດເຫັນ "Else: true"
 ຖ້າວ່າ ອ່ານ userNum ເທົ່າກັບ INTEGER ອ່ານ randNum ແລະ ອ່ານ guesses ຫຼາຍກວ່າ INTEGER 0
 {
 	ຂຽນ "Congrats! You got the number :)" ຈິງ
 }
-
-ຄວາມຄິດເຫັນ "If: userNum ==(int) randNum && guesses ==(int) 0"
-ຖ້າວ່າ ອ່ານ userNum ເທົ່າກັບ INTEGER ອ່ານ randNum ແລະ ອ່ານ guesses ເທົ່າກັບ INTEGER 0
+ດັ່ງນັ້ນ ອ່ານ userNum ເທົ່າກັບ INTEGER ອ່ານ randNum ແລະ ອ່ານ guesses ເທົ່າກັບ INTEGER 0
 {
 	ຂຽນ "Close one! You got the number :o" ຈິງ
 }
-
-ຄວາມຄິດເຫັນ "If: userNum !=(int) randNum && guesses ==(int) 0"
-ຖ້າວ່າ ອ່ານ userNum ບໍ່ເທົ່າກັບ INTEGER ອ່ານ randNum ແລະ ອ່ານ guesses ເທົ່າກັບ INTEGER 0
+ບໍ່ຢ່າງນັ້ນ
 {
 	ຂຽນ "You didn't get number :(" ຈິງ
 }

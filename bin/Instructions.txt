@@ -24,6 +24,19 @@ COMMANDS
 -- code body
 }
 
+ສະຫຼັບ value/variable        -- switch statement
+{
+	ກໍລະນີ value/variable value/variable ...        -- case statement
+	{
+	-- code block
+	}
+	...
+	ຄ່າເລີ່ມຕົ້ນ        -- default statement
+	{
+	-- code block
+	}
+}
+
 ໃນຂະນະທີ່ someCondition        -- while statement
 {
 -- code body
@@ -38,6 +51,8 @@ CONSTANTS
 ຈິງ        -- true
 ຜິດ        -- false
 ຕໍ່ໄປ        -- next item
+ແຕກ        -- break
+ສືບຕໍ່        -- continue
 
 MATH
 ເລກບວກ        -- add

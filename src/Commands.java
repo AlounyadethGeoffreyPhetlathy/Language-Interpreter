@@ -15,8 +15,13 @@ public enum Commands {
 	IF("ຖ້າວ່າ"),
 	SO("ດັ່ງນັ້ນ"),
 	ELSE("ບໍ່ຢ່າງນັ້ນ"),
+	SWITCH("ສະຫຼັບ"),
+	CASE("ກໍລະນີ"),
+	DEFAULT("ຄ່າເລີ່ມຕົ້ນ"),
 	WHILE("ໃນຂະນະທີ່"),
-	FOR("ສໍາລັບ");
+	FOR("ສໍາລັບ"),
+	BREAK("ແຕກ"),
+	CONTINUE("ສືບຕໍ່");
 	
 	private String command;
 	

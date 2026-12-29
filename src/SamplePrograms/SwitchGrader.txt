@@ -1,0 +1,32 @@
+ຄວາມຄິດເຫັນ "Testing: switch, case, stop, and default"
+ສ້າງ x
+ຂຽນ "Type in your school grade letter:" ຈິງ
+ຂໍ້ມູນນໍາເຂົ້າ x
+
+ສະຫຼັບ x
+{
+	ກໍລະນີ "A"
+	{
+		ຂຽນ "You are an A-mazing student!" ຈິງ
+	}
+	ກໍລະນີ "B"
+	{
+		ຂຽນ "You are doing well, keep it up" ຈິງ
+	}
+	ກໍລະນີ "C"
+	{
+		ຂຽນ "You could do better, but it's good grade" ຈິງ
+	}
+	ກໍລະນີ "D"
+	{
+		ຂຽນ "You are struggling a lot, but at least you passed" ຈິງ
+	}
+	ກໍລະນີ "F"
+	{
+		ຂຽນ "Yikes, hopefully it wasn't a required class" ຈິງ
+	}
+	ຄ່າເລີ່ມຕົ້ນ
+	{
+		ຂຽນ "Invalid grade letter" ຈິງ
+	}
+}

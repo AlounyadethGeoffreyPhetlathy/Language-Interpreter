@@ -7,6 +7,7 @@ public class MyLanguageInterpreter {
 	MyHashMap mhm;
 	MyMemory mm;
 	MyStack<IParser> ms;
+	MyStack<IParser> tempStack;
 	Scanner scn;
 	Random rand;
 	
@@ -16,8 +17,9 @@ public class MyLanguageInterpreter {
 	private int globalLine = 0;
 	private Commands com;
 	
-	// Hold on to IfParser
+	// Hold on to IfParser and SwitchParser
 	private IfParser currentIfParser;
+	private SwitchParser currentSwitchParser;
 	
 	// Constructor
 	public MyLanguageInterpreter() {
@@ -25,6 +27,7 @@ public class MyLanguageInterpreter {
 		mhm = new MyHashMap();
 		mm = new MyMemory();
 		ms = new MyStack<IParser>();
+		tempStack = new MyStack<IParser>();
 		scn = new Scanner(System.in);
 		rand = new Random();
 	}
@@ -34,7 +37,7 @@ public class MyLanguageInterpreter {
 		codeLines = mfh.ProcessFile("C:/JavaLessons/Language Interpreter/src/Test.txt");
 	}
 	
-	// Create IF, WHILE, and FOR objects
+	// Create IF, SWITCH, WHILE, and FOR objects
 	public void ControlStructSetup() {
 		while (globalLine < codeLines.size()) {
 			SearchForControlStruct(codeLines.get(globalLine));
@@ -109,6 +112,52 @@ public class MyLanguageInterpreter {
 			else end = localLine-1;
 			currentIfParser.SetElseStatement(mm.CreateElse(start, end));
 			break;
+		case "ສະຫຼັບ": // Switch
+			localLine+=1;
+			if (!codeLines.get(localLine).get(0).GetValue().equals("{")) throw new RuntimeException("Invalid SWITCH declaration");
+			start = localLine;
+			localLine+=1;
+			while (localLine < codeLines.size() && bracketCount != 0) {
+				if (codeLines.get(localLine).get(0).GetValue().equals("{")) bracketCount++;
+				else if (codeLines.get(localLine).get(0).GetValue().equals("}")) bracketCount--;
+				localLine++;
+			}
+			if (bracketCount != 0) throw new RuntimeException("Curly bracket missing");
+			else end = localLine-1;
+			if (line.size() > 2) throw new RuntimeException("There can only be 1 value or variable as the switch value");
+			currentSwitchParser = mm.CreateSwitch(start, end, line.get(1));
+			break;
+		case "ກໍລະນີ": // Case
+			localLine+=1;
+			if (!codeLines.get(localLine).get(0).GetValue().equals("{")) throw new RuntimeException("Invalid CASE declaration");
+			start = localLine;
+			localLine+=1;
+			while (localLine < codeLines.size() && bracketCount != 0) {
+				if (codeLines.get(localLine).get(0).GetValue().equals("{")) bracketCount++;
+				else if (codeLines.get(localLine).get(0).GetValue().equals("}")) bracketCount--;
+				localLine++;
+			}
+			if (bracketCount != 0) throw new RuntimeException("Curly bracket missing");
+			else end = localLine-1;
+			for (int i = 1; i < line.size(); i++) {
+				multi.add(line.get(i));
+			}
+			currentSwitchParser.AddCaseStatement(mm.CreateCase(start, end, multi));
+			break;
+		case "ຄ່າເລີ່ມຕົ້ນ": // Default
+			localLine+=1;
+			if (!codeLines.get(localLine).get(0).GetValue().equals("{")) throw new RuntimeException("Invalid DEFAULT declaration");
+			start = localLine;
+			localLine+=1;
+			while (localLine < codeLines.size() && bracketCount != 0) {
+				if (codeLines.get(localLine).get(0).GetValue().equals("{")) bracketCount++;
+				else if (codeLines.get(localLine).get(0).GetValue().equals("}")) bracketCount--;
+				localLine++;
+			}
+			if (bracketCount != 0) throw new RuntimeException("Curly bracket missing");
+			else end = localLine-1;
+			currentSwitchParser.SetDefaultStatement(mm.CreateDefault(start, end));
+			break;
 		case "ໃນຂະນະທີ່": // While
 			localLine+=1;
 			if (!codeLines.get(localLine).get(0).GetValue().equals("{")) throw new RuntimeException("Invalid WHILE declaration");
@@ -167,33 +216,13 @@ public class MyLanguageInterpreter {
 		case "{": // Left Bracket
 			break;
 		case "}": // Right Bracket
-			if (ms.IsStackEmpty()) break; // Huh?
-			IParser ipar = ms.PeekItem();
-			boolean endControlBracket = globalLine == ipar.GetEndBlock() ? true : false;
-			if ((ipar instanceof IfParser)) { // IF
-				if (((IfParser)ipar).HasElseStatement()) {
-					globalLine = ((IfParser)ipar).GetElseStatement().GetEndBlock();
-					ms.PopItem();
-					CleanScope();
-				}
-				else if (((IfParser)ipar).HasNextSoStatement(0)) {
-					globalLine = ((IfParser)ipar).GetLastSoStatement().GetEndBlock();
-					ms.PopItem();
-					CleanScope();
-				}
-				else {
-					globalLine = ((IfParser)ipar).GetEndBlock();
-					ms.PopItem();
-					CleanScope();
-				}
-			}
-			else if ((ipar instanceof WhileParser) && endControlBracket) { // WHILE
-				globalLine = ipar.GetStartBlock()-2;
-			}
-			else if ((ipar instanceof ForParser) && endControlBracket) { // FOR
-				globalLine = ipar.GetStartBlock()-2;
-				SearchForCommand(((ForParser)ipar).GetEndAction());
-			}
+			RightBracketCommand();
+			break;
+		case "ແຕກ": // Break
+			BreakCommand();
+			break;
+		case "ສືບຕໍ່": // Continue
+			ContinueCommand();
 			break;
 		case "ຂຽນ": // Print to console
 			if (line.size() > 3) throw new RuntimeException("Print command has too many arugments");
@@ -234,9 +263,10 @@ public class MyLanguageInterpreter {
 //			CombineCommand(line.get(1).GetValue(), multi);
 //			break;
 		case "ຖ້າວ່າ": // IF
-		//case "ດັ່ງນັ້ນ": // SO
-		//case "ບໍ່ຢ່າງນັ້ນ": // ELSE
 			IfCommand();
+			break;
+		case "ສະຫຼັບ": // SWITCH
+			SwitchCommand();
 			break;
 		case "ໃນຂະນະທີ່": // WHILE
 			WhileCommand();
@@ -512,6 +542,56 @@ public class MyLanguageInterpreter {
 		}
 	}
 	
+	private void SwitchCommand() {
+		int caseIndex = 0;
+		SwitchParser switchObj = mm.SearchSwitch(globalLine+1);
+		Token switchValue;
+		ArrayList<Token> conditionCopy;
+		boolean result = false;
+		switchValue = switchObj.GetSwitchValue();
+		if (switchValue.GetType().equals("VARIABLE")) {
+			switchValue = mhm.GetEntry(mhm.Hash(switchValue.GetValue()), switchValue.GetValue()).value;
+		}
+		String type = switchValue.GetType();
+		
+		if (switchObj.HasNextCaseStatement(0)) {
+			do {
+				for (Token caseValue : switchObj.GetCaseStatement(caseIndex).GetValues()) {
+					conditionCopy = new ArrayList<Token>();
+					conditionCopy.add(switchValue);
+					conditionCopy.add(new Token("ເທົ່າກັບ", "KEYWORD"));
+					conditionCopy.add(new Token(type, "KEYWORD"));
+					conditionCopy.add(caseValue);
+					conditionCopy = MyExpressionParser.ParseCondition(conditionCopy);
+					result = switchObj.EvaluateCondition(mhm, conditionCopy);
+					if (result) break;
+				}
+				caseIndex++;
+			} while (!result && switchObj.HasNextCaseStatement(caseIndex));
+			
+			if (result) {
+				globalLine = switchObj.GetCaseStatement(caseIndex-1).GetStartBlock();
+				if (!ms.ContainsItem(switchObj)) ms.PushItem(switchObj);
+			}
+			else if (switchObj.HasDefaultStatement()) {
+				globalLine = switchObj.GetDefaultStatement().GetStartBlock();
+				if (!ms.ContainsItem(switchObj)) ms.PushItem(switchObj);
+			}
+			else {
+				globalLine = switchObj.GetEndBlock();
+				CleanScope();
+			}
+		}
+		else if (switchObj.HasDefaultStatement()) {
+			globalLine = switchObj.GetDefaultStatement().GetStartBlock();
+			if (!ms.ContainsItem(switchObj)) ms.PushItem(switchObj);
+		}
+		else {
+			globalLine = switchObj.GetEndBlock();
+			CleanScope();
+		}
+	}
+	
 	private void WhileCommand() {
 		WhileParser whileObj = mm.SearchWhile(globalLine+1);
 		ArrayList<Token> conditionCopy = new ArrayList<Token>(whileObj.GetWhileCondition());
@@ -556,6 +636,97 @@ public class MyLanguageInterpreter {
 			for (String forVariable : forObj.GetLoopVariables()) {
 				mhm.DeleteEntry(mhm.Hash(forVariable), forVariable);
 			}
+		}
+	}
+	
+	private void RightBracketCommand() {
+		if (ms.IsStackEmpty()) return; // Huh?
+		IParser ipar = ms.PeekItem();
+		boolean endControlBracket = globalLine == ipar.GetEndBlock() ? true : false;
+		if ((ipar instanceof IfParser)) { // IF
+			if (((IfParser)ipar).HasElseStatement()) {
+				globalLine = ((IfParser)ipar).GetElseStatement().GetEndBlock();
+				ms.PopItem();
+				CleanScope();
+			}
+			else if (((IfParser)ipar).HasNextSoStatement(0)) {
+				globalLine = ((IfParser)ipar).GetLastSoStatement().GetEndBlock();
+				ms.PopItem();
+				CleanScope();
+			}
+			else {
+				globalLine = ((IfParser)ipar).GetEndBlock();
+				ms.PopItem();
+				CleanScope();
+			}
+		}
+		else if ((ipar instanceof SwitchParser)) { // SWITCH
+			globalLine = ((SwitchParser)ipar).GetEndBlock();
+			ms.PopItem();
+			CleanScope();
+		}
+		else if ((ipar instanceof WhileParser) && endControlBracket) { // WHILE
+			globalLine = ipar.GetStartBlock()-2;
+		}
+		else if ((ipar instanceof ForParser) && endControlBracket) { // FOR
+			globalLine = ipar.GetStartBlock()-2;
+			SearchForCommand(((ForParser)ipar).GetEndAction());
+			
+		}
+	}
+	
+	private void BreakCommand() {
+		if (ms.IsStackEmpty()) return; // Huh?
+		IParser ipar = null;
+		
+		// Find the closest loop
+		while (!(ipar instanceof SwitchParser || ipar instanceof WhileParser || ipar instanceof ForParser) && !ms.IsStackEmpty()) {
+			ipar = ms.PopItem();
+		}
+		
+		/*
+		 * For the purpose of the break command (that is ending the closest loop)
+		 * The code will not return popped items to ms
+		 */
+		
+		if ((ipar instanceof SwitchParser) || (ipar instanceof WhileParser)) {
+			globalLine = ipar.GetEndBlock();
+			CleanScope();
+		}
+		else if ((ipar instanceof ForParser)) {
+			globalLine = ipar.GetEndBlock();
+			CleanScope();
+			for (String forVariable : ((ForParser)ipar).GetLoopVariables()) {
+				mhm.DeleteEntry(mhm.Hash(forVariable), forVariable);
+			}
+		}
+	}
+	
+	private void ContinueCommand() {
+		if (ms.IsStackEmpty()) return; // Huh?
+		IParser ipar = null;
+		
+		// Find the closest loop
+		while (!(ipar instanceof WhileParser || ipar instanceof ForParser) && !ms.IsStackEmpty()) {
+			ipar = ms.PopItem();
+			tempStack.PushItem(ipar);
+		}
+		
+		/*
+		 * For the purpose of the continue command (that is skipping to the next iteration in the closest loop)
+		 * The code will return popped items to ms
+		 */
+		
+		while (!tempStack.IsStackEmpty()) {
+			ms.PushItem(tempStack.PopItem());
+		}
+		
+		if ((ipar instanceof WhileParser)) {
+			globalLine = ipar.GetStartBlock()-2;
+		}
+		else if ((ipar instanceof ForParser)) {
+			globalLine = ipar.GetStartBlock()-2;
+			SearchForCommand(((ForParser)ipar).GetEndAction());
 		}
 	}
 	
